@@ -1,18 +1,15 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/rendercv/rendercv/refs/tags/v2.6/schema.json
 cv:
   name: "Shreyas Ragavan"
-  headline: "Work Authorisation: Canadian Citizen/TN status"
+  headline: "Work Authorisation: Canadian Citizen/TN/H4-EAD"
   email: "shreyas@fastmail.com"
+  phone: "+1 279-258-9720"
   website: https://shreyas.ragavan.co
   social_networks:
     - network: LinkedIn
       username: shreyasragavan
     - network: GitHub
       username: shrysr
-  custom_connections:
-    - fontawesome_icon: phone
-      placeholder: "+1 279-258-9720 / 647-671-1851"
-      url: null
 
   sections:
     summary:

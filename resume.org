@@ -2,11 +2,11 @@
 
 #+CV_NAME: Shreyas Ragavan
 #+CV_EMAIL: shreyas@fastmail.com
-#+CV_PHONE: +1 279-258-9720 / 647-671-1851
+#+CV_PHONE: +1 279-258-9720
 #+CV_WEBSITE: https://shreyas.ragavan.co
 #+CV_LINKEDIN: shreyasragavan
 #+CV_GITHUB: shrysr
-#+CV_VIA_BLURB: Work Authorisation: Canadian Citizen/TN status
+#+CV_VIA_BLURB: Work Authorisation: Canadian Citizen/TN/H4-EAD 
 
 * SUMMARY
 
