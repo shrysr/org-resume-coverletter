@@ -373,7 +373,13 @@ Writes the YAML file relative to the file being visited, then runs
   (let* ((org-file (buffer-file-name))
          (project-root (file-name-directory org-file))
          (yaml-path (expand-file-name "src/Shreyas_Ragavan_CV.yaml" project-root))
-         (rendercv-cmd "uv run rendercv")
+         ;; Prefer the project's .venv/bin/rendercv (no PATH dependency, works
+         ;; from GUI Emacs on macOS). Fall back to `uv run rendercv` if the
+         ;; venv hasn't been synced yet.
+         (venv-rendercv (expand-file-name ".venv/bin/rendercv" project-root))
+         (rendercv-cmd (if (file-executable-p venv-rendercv)
+                           (shell-quote-argument venv-rendercv)
+                         "uv run rendercv"))
          ;; Parse the org buffer in its own temp context
          (info (with-current-buffer (current-buffer)
                  (resume/extract-personal-info)))
