@@ -393,5 +393,20 @@ Writes the YAML file relative to the file being visited, then runs
           (compile-command (format "%s render Shreyas_Ragavan_CV.yaml" rendercv-cmd)))
       (compile compile-command))))
 
+;;; Minor mode wrapper
+
+(defvar resume-rendercv-mode-map
+  (let ((map (make-sparse-keymap)))
+    (define-key map (kbd "C-c r r") #'resume/org-to-rendercv)
+    map)
+  "Keymap for `resume-rendercv-mode'.")
+
+;;;###autoload
+(define-minor-mode resume-rendercv-mode
+  "Minor mode for exporting resume.org via rendercv.
+Provides C-c r r to regenerate the YAML and render."
+  :lighter " RenderCV"
+  :keymap resume-rendercv-mode-map)
+
 (provide 'org-to-rendercv)
 ;;; org-to-rendercv.el ends here
