@@ -360,54 +360,146 @@ Examples:
       date_and_location_column: \"DATE\"
 ")
 
-;;; Top-level command
+;;; Customization
+
+(defgroup resume-rendercv nil
+  "Export resume.org to RenderCV YAML and render."
+  :group 'tools
+  :prefix "resume-rendercv-")
+
+(defcustom resume-rendercv-yaml-path "src/Shreyas_Ragavan_CV.yaml"
+  "Path to the generated RenderCV YAML, relative to project root.
+Project root is the directory containing `.dir-locals.el'."
+  :type 'string
+  :group 'resume-rendercv)
+
+(defcustom resume-rendercv-output-dir "output"
+  "Directory for rendered outputs, relative to project root.
+Absolute paths are also honored. Created on demand."
+  :type 'string
+  :group 'resume-rendercv)
+
+(defcustom resume-rendercv-pdf-viewer #'browse-url
+  "Function used to open the rendered PDF.
+Called with a single absolute path argument. `browse-url' hands off
+to the OS default; use `find-file' to open inside Emacs."
+  :type 'function
+  :group 'resume-rendercv)
+
+;;; Path helpers
+
+(defun resume-rendercv--project-root ()
+  "Return absolute project-root directory (where `.dir-locals.el' lives).
+Falls back to the buffer file's directory, then `default-directory'."
+  (file-name-as-directory
+   (or (locate-dominating-file
+        (or (buffer-file-name) default-directory)
+        ".dir-locals.el")
+       (and (buffer-file-name) (file-name-directory (buffer-file-name)))
+       default-directory)))
+
+(defun resume-rendercv--yaml-abs-path ()
+  "Return the absolute YAML path."
+  (expand-file-name resume-rendercv-yaml-path (resume-rendercv--project-root)))
+
+(defun resume-rendercv--output-abs-dir ()
+  "Return the absolute output directory path."
+  (file-name-as-directory
+   (expand-file-name resume-rendercv-output-dir (resume-rendercv--project-root))))
+
+(defun resume-rendercv--output-basename ()
+  "Return the basename shared by all rendered outputs (sans extension)."
+  (file-name-base resume-rendercv-yaml-path))
+
+(defun resume-rendercv--pdf-abs-path ()
+  "Return the absolute path to the rendered PDF."
+  (expand-file-name (concat (resume-rendercv--output-basename) ".pdf")
+                    (resume-rendercv--output-abs-dir)))
+
+;;; Top-level commands
 
 ;;;###autoload
 (defun resume/org-to-rendercv ()
-  "Export current resume.org buffer to src/Shreyas_Ragavan_CV.yaml and render.
-Writes the YAML file relative to the file being visited, then runs
-`rendercv render` in a *rendercv* compilation buffer."
+  "Export current resume.org buffer to YAML and render via rendercv.
+Writes `resume-rendercv-yaml-path' then runs `rendercv render' in a
+compilation buffer, directing all output formats to
+`resume-rendercv-output-dir'."
   (interactive)
   (unless (eq major-mode 'org-mode)
     (user-error "This command must be run from an org-mode buffer"))
-  (let* ((org-file (buffer-file-name))
-         (project-root (file-name-directory org-file))
-         (yaml-path (expand-file-name "src/Shreyas_Ragavan_CV.yaml" project-root))
+  (let* ((project-root (resume-rendercv--project-root))
+         (yaml-path    (resume-rendercv--yaml-abs-path))
+         (yaml-dir     (file-name-directory yaml-path))
+         (output-dir   (resume-rendercv--output-abs-dir))
+         (base         (resume-rendercv--output-basename))
          ;; Prefer the project's .venv/bin/rendercv (no PATH dependency, works
-         ;; from GUI Emacs on macOS). Fall back to `uv run rendercv` if the
+         ;; from GUI Emacs on macOS). Fall back to `uv run rendercv' if the
          ;; venv hasn't been synced yet.
          (venv-rendercv (expand-file-name ".venv/bin/rendercv" project-root))
          (rendercv-cmd (if (file-executable-p venv-rendercv)
                            (shell-quote-argument venv-rendercv)
                          "uv run rendercv"))
-         ;; Parse the org buffer in its own temp context
          (info (with-current-buffer (current-buffer)
                  (resume/extract-personal-info)))
          (yaml (with-current-buffer (current-buffer)
                  (org-element-cache-reset)
                  (resume/generate-yaml info))))
-    ;; Write YAML
-    (make-directory (file-name-directory yaml-path) t)
+    (make-directory yaml-dir t)
+    (make-directory output-dir t)
     (with-temp-file yaml-path
       (insert yaml))
     (message "Wrote %s" yaml-path)
-    ;; Render in compilation buffer
-    (let ((default-directory (expand-file-name "src/" project-root))
-          (compile-command (format "%s render Shreyas_Ragavan_CV.yaml" rendercv-cmd)))
+    (let* ((out-rel (file-name-as-directory
+                     (file-relative-name output-dir yaml-dir)))
+           (p (lambda (ext)
+                (shell-quote-argument (concat out-rel base ext))))
+           (default-directory yaml-dir)
+           (compile-command
+            (format "%s render %s -pdf %s -md %s -html %s -typ %s -png %s"
+                    rendercv-cmd
+                    (shell-quote-argument (file-name-nondirectory yaml-path))
+                    (funcall p ".pdf")
+                    (funcall p ".md")
+                    (funcall p ".html")
+                    (funcall p ".typ")
+                    (funcall p ".png"))))
       (compile compile-command))))
+
+;;;###autoload
+(defun resume/open-pdf ()
+  "Open the rendered PDF with `resume-rendercv-pdf-viewer'."
+  (interactive)
+  (let ((pdf (resume-rendercv--pdf-abs-path)))
+    (unless (file-readable-p pdf)
+      (user-error "PDF not found at %s — run `resume/org-to-rendercv' first" pdf))
+    (funcall resume-rendercv-pdf-viewer pdf)))
+
+;;;###autoload
+(defun resume/open-output-dir ()
+  "Open the rendercv output directory in dired."
+  (interactive)
+  (let ((dir (resume-rendercv--output-abs-dir)))
+    (unless (file-directory-p dir)
+      (user-error "Output directory %s does not exist yet" dir))
+    (dired dir)))
 
 ;;; Minor mode wrapper
 
 (defvar resume-rendercv-mode-map
   (let ((map (make-sparse-keymap)))
     (define-key map (kbd "C-c r r") #'resume/org-to-rendercv)
+    (define-key map (kbd "C-c r o") #'resume/open-pdf)
+    (define-key map (kbd "C-c r O") #'resume/open-output-dir)
     map)
   "Keymap for `resume-rendercv-mode'.")
 
 ;;;###autoload
 (define-minor-mode resume-rendercv-mode
   "Minor mode for exporting resume.org via rendercv.
-Provides C-c r r to regenerate the YAML and render."
+Bindings:
+  C-c r r   Regenerate the YAML and render.
+  C-c r o   Open the rendered PDF.
+  C-c r O   Open the output directory in dired."
   :lighter " RenderCV"
   :keymap resume-rendercv-mode-map)
 

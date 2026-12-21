@@ -51,10 +51,12 @@ __pycache__/
 *.pyo
 .python-version
 
-# RenderCV generated output
-src/rendercv_output/
+# RenderCV generated output (top-level, keep the dir so C-c r O works)
+output/*
+!output/.gitkeep
 
-# CI output directory
+# Legacy locations (still ignored in case they reappear from old workflows)
+src/rendercv_output/
 dist/
 
 org-to-rendercv.elc

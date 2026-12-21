@@ -20,8 +20,13 @@ resume.org  ──(C-c r r)──►  src/Shreyas_Ragavan_CV.yaml  ──(render
 # Install/update dependencies (uv-managed)
 uv sync
 
-# Render from the command line (from project root)
-cd src && uv run --project .. rendercv render Shreyas_Ragavan_CV.yaml
+# Render from the command line (writes to top-level output/)
+cd src && uv run --project .. rendercv render Shreyas_Ragavan_CV.yaml \
+  -pdf ../output/Shreyas_Ragavan_CV.pdf \
+  -md  ../output/Shreyas_Ragavan_CV.md \
+  -html ../output/Shreyas_Ragavan_CV.html \
+  -typ ../output/Shreyas_Ragavan_CV.typ \
+  -png ../output/Shreyas_Ragavan_CV.png
 
 # Live reload during design iteration
 cd src && uv run --project .. rendercv render --watch Shreyas_Ragavan_CV.yaml
@@ -29,8 +34,18 @@ cd src && uv run --project .. rendercv render --watch Shreyas_Ragavan_CV.yaml
 
 From Emacs (in resume.org):
 ```
-C-c r r   →  runs resume/org-to-rendercv (parse org → write YAML → render)
+C-c r r   →  parse org → write YAML → render
+C-c r o   →  open rendered PDF (uses `resume-rendercv-pdf-viewer`)
+C-c r O   →  open output directory in dired
 ```
+
+Configurable via `M-x customize-group RET resume-rendercv RET`:
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `resume-rendercv-yaml-path` | `src/Shreyas_Ragavan_CV.yaml` | YAML location (relative to project root) |
+| `resume-rendercv-output-dir` | `output` | Where rendered files land |
+| `resume-rendercv-pdf-viewer` | `browse-url` | Function called with the PDF path |
 
 The `C-c r r` binding is provided by `resume-rendercv-mode`, which is
 enabled per-directory via `.dir-locals.el`. The mode must be autoloaded

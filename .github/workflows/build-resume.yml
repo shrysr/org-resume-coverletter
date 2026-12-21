@@ -27,27 +27,30 @@ jobs:
       run: uv sync --frozen
 
     - name: Create output directory
-      run: mkdir -p dist
+      run: mkdir -p output
 
     - name: Render CV
       run: |
         cd src
         uv run --project .. rendercv render Shreyas_Ragavan_CV.yaml \
-          --pdf-path ../dist/Shreyas_Ragavan-Resume.pdf \
-          --markdown-path ../dist/README.md
+          --pdf-path ../output/Shreyas_Ragavan_CV.pdf \
+          --markdown-path ../output/Shreyas_Ragavan_CV.md \
+          --html-path ../output/Shreyas_Ragavan_CV.html \
+          --typst-path ../output/Shreyas_Ragavan_CV.typ \
+          --png-path ../output/Shreyas_Ragavan_CV.png
 
     - name: Upload artifacts
       uses: actions/upload-artifact@v4
       with:
         name: resume-documents
-        path: dist/*.pdf
+        path: output/*.pdf
         retention-days: 90
 
     - name: Upload Pages artifact
       uses: actions/upload-pages-artifact@v3
       if: github.ref == 'refs/heads/main'
       with:
-        path: ./dist
+        path: ./output
 
     # - name: Deploy to GitHub Pages
     #   uses: actions/deploy-pages@v4
@@ -59,5 +62,5 @@ jobs:
       with:
         tag_name: v${{ github.run_number }}
         name: Resume Build ${{ github.run_number }}
-        files: dist/Shreyas_Ragavan-Resume.pdf
+        files: output/Shreyas_Ragavan_CV.pdf
         generate_release_notes: false
