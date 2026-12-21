@@ -32,6 +32,22 @@ From Emacs (in resume.org):
 C-c r r   →  runs resume/org-to-rendercv (parse org → write YAML → render)
 ```
 
+The `C-c r r` binding is provided by `resume-rendercv-mode`, which is
+enabled per-directory via `.dir-locals.el`. The mode must be autoloaded
+from your Emacs init:
+
+```elisp
+(let* ((resume-project-dir (expand-file-name "~/projects/org-resume-coverletter"))
+       (resume-elisp-file  (expand-file-name "org-to-rendercv.el" resume-project-dir)))
+  (when (and (file-directory-p resume-project-dir)
+             (file-readable-p resume-elisp-file))
+    (add-to-list 'load-path resume-project-dir)
+    (autoload 'resume-rendercv-mode "org-to-rendercv"
+      "Minor mode for exporting resume.org via rendercv." t)))
+```
+
+The guard makes this snippet safe to keep in init permanently.
+
 ## Key files
 
 | File | Role |
