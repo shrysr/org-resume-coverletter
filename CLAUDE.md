@@ -17,14 +17,14 @@ resume.org  ──(C-c r r)──►  src/Shreyas_Ragavan_CV.yaml  ──(render
 ## Development commands
 
 ```bash
+# Install/update dependencies (uv-managed)
+uv sync
+
 # Render from the command line (from project root)
-cd src && ../venv/bin/rendercv render Shreyas_Ragavan_CV.yaml
+cd src && uv run --project .. rendercv render Shreyas_Ragavan_CV.yaml
 
 # Live reload during design iteration
-cd src && ../venv/bin/rendercv render --watch Shreyas_Ragavan_CV.yaml
-
-# Install/update dependencies
-venv/bin/pip install -r requirements.txt
+cd src && uv run --project .. rendercv render --watch Shreyas_Ragavan_CV.yaml
 ```
 
 From Emacs (in resume.org):
@@ -44,7 +44,7 @@ C-c r r   →  runs resume/org-to-rendercv (parse org → write YAML → render)
 | `src/orgrendercv/SectionBeginning.j2.typ` | Section titles (uses `#upper[...]`) |
 | `src/orgrendercv/entries/ExperienceEntry.j2.typ` | Experience entry layout |
 | `src/orgrendercv/entries/EducationEntry.j2.typ` | Education entry layout |
-| `requirements.txt` | `rendercv[full]==2.6` |
+| `pyproject.toml` / `uv.lock` | uv-managed Python env (`rendercv[full]==2.6`) |
 
 ## Org source structure
 
@@ -106,8 +106,8 @@ Experience and education entries use org properties:
 ## CI/CD
 
 `.github/workflows/build-resume.yml` runs on push to `main`:
-1. Python 3.12 + `rendercv[full]==2.6`
-2. `rendercv render src/Shreyas_Ragavan_CV.yaml`
+1. Install uv, `uv sync --frozen` (Python 3.12 + `rendercv[full]==2.6`)
+2. `uv run rendercv render src/Shreyas_Ragavan_CV.yaml`
 3. Upload PDF artifact (90-day retention)
 4. Create GitHub Release with PDF
 

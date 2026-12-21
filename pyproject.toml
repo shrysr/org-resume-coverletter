@@ -1,0 +1,6 @@
+[project]
+name = "org-resume-coverletter"
+version = "0.1.0"
+description = "Org-mode resume rendered via RenderCV (Typst)."
+requires-python = ">=3.12"
+dependencies = ["rendercv[full]==2.6"]
