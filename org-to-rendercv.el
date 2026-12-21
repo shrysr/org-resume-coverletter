@@ -379,12 +379,23 @@ Absolute paths are also honored. Created on demand."
   :type 'string
   :group 'resume-rendercv)
 
-(defcustom resume-rendercv-pdf-viewer #'browse-url
+(defcustom resume-rendercv-pdf-viewer #'resume-rendercv-open-pdf-in-emacs
   "Function used to open the rendered PDF.
-Called with a single absolute path argument. `browse-url' hands off
-to the OS default; use `find-file' to open inside Emacs."
+Called with a single absolute path argument.
+Alternatives: `browse-url' (hand off to OS default), `find-file'
+(plain find-file without auto-revert)."
   :type 'function
   :group 'resume-rendercv)
+
+(defun resume-rendercv-open-pdf-in-emacs (path)
+  "Open PATH in Emacs; if already visited, revert to show the latest content."
+  (let ((buf (find-buffer-visiting path)))
+    (if buf
+        (progn
+          (with-current-buffer buf
+            (revert-buffer t t t))
+          (pop-to-buffer buf))
+      (find-file path))))
 
 ;;; Path helpers
 
