@@ -6,18 +6,17 @@
 #+CV_WEBSITE: https://shreyas.ragavan.co
 #+CV_LINKEDIN: shreyasragavan
 #+CV_GITHUB: shrysr
-#+CV_VIA_BLURB: Work Authorisation: Canadian Citizen/TN/H4-EAD 
+#+CV_VIA_BLURB: Work Authorisation: Canadian Citizen/TN/H4-EAD
 
 * SUMMARY
 
-13+ years of experience bridging technical execution and business value across manufacturing, energy, and financial services. Combines engineering design and technical sales background to architect production GenAI and MLOps systems on GCP (RAG solutions, custom frameworks), translating stakeholder requirements into deployable products through cross-functional collaboration.
+Applied machine learning practitioner designing, deploying, and operating production ML and GenAI systems at scale. 13+ years across manufacturing, energy, and financial services, with technical depth spanning engineering design, technical sales, and ML platform engineering.
 
 * SKILLS
 
 - *Machine Learning & AI:* Python, R, PyTorch, Generative AI, LLMs, LangChain, NLP, Statistical Modeling, RAG
 - *MLOps & Cloud:* GCP (Vertex AI, BigQuery, Looker, AlloyDB), Kubernetes (KFP), Docker, CI/CD, Jira, Observability (Cloud Logger, Cloud Traces)
 - *Data Engineering:* Airflow, ETL Pipelines, Data Modeling, SQL, DuckDB, Data Governance (Collibra)
-- *Core Technologies:* Git, Bash, make, Linux, Java, HTML, CSS
 
 * EXPERIENCE
 
@@ -28,11 +27,13 @@
    :LOCATION: Vancouver, Canada
    :END:
 
-- Lead engineer of 3+ production AI products serving *160k+ requests/day* to LLM's via Vertex AI, with Looker, Cloud Logger, and Cloud Traces for observability; established design patterns and documentation ensuring long-term maintainability.
+- Lead engineer of 3+ production AI products serving *160k+ requests/day* via Vertex AI, with Looker, Cloud Logger, and Cloud Traces for observability.
 
-- Lead maintainer of a RAG-based live agent assistance solution with 15+ model variants, call summarization, and topic modeling systems processing *8k+ calls* ; introduced test-driven development and quality auditing practices, streamlining debugging and stakeholder alignment.
+- Lead maintainer of a RAG-based live agent assistance solution (15+ model variants) and a call transcript classification pipeline using Cloud Composer, HumanFirst, and CI/CD-published Python packages — processing *8k+ calls* into BigQuery/Tableau dashboards.
 
-- Accelerated development with AI-assisted code refactoring (reducing *months to 1 week*), reusable ML frameworks, and CI/CD pipelines, saving *200+ hours* per project while mentoring junior engineers on best practices.
+- Built a config-driven Vertex AI experiment framework integrating LLM-as-judge and golden datasets, reducing LLM evaluation from *5+ days to under 1 hour* across *8+ model variants*.
+
+- Established design patterns, reusable ML frameworks, and CI/CD pipelines that reduced cross-team friction and saved *200+ hours* per project — with AI-assisted refactoring compressing months-long cycles to *1 week*.
 
 ** Analytics Engineer
    :PROPERTIES:
@@ -41,8 +42,9 @@
    :LOCATION: Vancouver, Canada
    :END:
 - Proposed, developed, and deployed R (Shiny) dashboard with 30+ interactive charts using plotly/ggplot2, containerized with Docker on open-source Shiny server, enabling self-service KPI monitoring.
-- Engineered automated data pipelines and self-service apps reducing report generation time by *90% (from 7 hours to <1 hour per request)* x; developed K-Means clustering model for customer engagement analysis.
-- Designed analytics architecture blueprint and evaluated BI solutions for product requirements; maintained production systems using SQL, Java, Python, HTML/CSS for debugging and feature development.
+- Engineered automated data pipelines and self-service apps reducing report generation time by *90% (from 7 hours to <1 hour per request)*.
+
+- Developed K-Means clustering model for customer engagement analysis, surfacing initial insights into platform utilisation patterns and identifying high-value customer segments.
 
 ** Data Science Consultant
    :PROPERTIES:
@@ -66,7 +68,7 @@
    :PERIOD: Aug 2015 - Aug 2017
    :LOCATION: Mumbai Area, India
    :END:
-- Established local technical sales capability for combustion equipment in oil & gas sector; developed techno-commercial proposals ($10k-$1M) involving parametric sizing, cost optimization, and data-driven pricing strategies.
+- Established local technical sales capability for combustion equipment in oil & gas sector, developing techno-commercial proposals ($10k-$1M) through parametric sizing, cost optimization, and data-driven pricing strategies.
 
 ** Research Engineer
    :PROPERTIES:
@@ -74,8 +76,7 @@
    :PERIOD: Apr 2012 - Aug 2015
    :LOCATION: Pune, India
    :END:
-- Optimized centrifugal pump hydraulics through simulations and experimental data analysis; built Python-based scheduler achieving *75% runtime reduction* and 100% license utilization for computational workflows.
-- Automated simulation post-processing and reporting workflows, saving *300+ hours/month* in analysis and data transfer time.
+- Designed physics-based models of pump hydraulics validated against experimental data, and built Python schedulers and post-processing automation for simulation pipelines — achieving *75% runtime reduction* and saving *300+ hours/month*.
 
 * EDUCATION
 
@@ -93,4 +94,3 @@
    :LOCATION: India
    :ID:       1EA79A4E-89C9-4C62-880C-DE9B3CC1C12A
    :END:
-
