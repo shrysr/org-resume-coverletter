@@ -1,7 +1,7 @@
 ;;; org-to-rendercv.el --- Export resume.org to RenderCV YAML -*- lexical-binding: t; -*-
 
 ;; Usage: M-x resume/org-to-rendercv
-;; Reads the current buffer (resume.org), writes src/Shreyas_Ragavan_CV.yaml,
+;; Reads the current buffer (resume.org), writes src/Shreyas_Ragavan_Resume.yaml,
 ;; then runs `rendercv render` in a compilation buffer.
 ;;
 ;; Bind via .dir-locals.el:
@@ -291,7 +291,7 @@ Examples:
        (concat "    education:\n"
                (mapconcat #'resume/format-education-entry edu-entries "")))
      "\n"
-     ;; Design section (static — matches src/Shreyas_Ragavan_CV.yaml)
+     ;; Design section (static — matches src/Shreyas_Ragavan_Resume.yaml)
      (resume/design-block))))
 
 (defun resume/design-block ()
@@ -367,7 +367,7 @@ Examples:
   :group 'tools
   :prefix "resume-rendercv-")
 
-(defcustom resume-rendercv-yaml-path "src/Shreyas_Ragavan_CV.yaml"
+(defcustom resume-rendercv-yaml-path "src/Shreyas_Ragavan_Resume.yaml"
   "Path to the generated RenderCV YAML, relative to project root.
 Project root is the directory containing `.dir-locals.el'."
   :type 'string

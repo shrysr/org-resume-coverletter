@@ -6,8 +6,8 @@ a model class whose name ends in ``Theme`` (here: ``OrgrendercvTheme``).
 
 How it fits into the pipeline
 ------------------------------
-1. ``resume.org``  →  ``org-to-rendercv.el``  →  ``src/Shreyas_Ragavan_CV.yaml``
-2. ``rendercv render Shreyas_Ragavan_CV.yaml`` reads the ``design:`` block in the YAML,
+1. ``resume.org``  →  ``org-to-rendercv.el``  →  ``src/Shreyas_Ragavan_Resume.yaml``
+2. ``rendercv render Shreyas_Ragavan_Resume.yaml`` reads the ``design:`` block in the YAML,
    validates it against ``OrgrendercvTheme``, and passes the resulting object to the
    Jinja2 templates in ``src/orgrendercv/``.
 3. The templates produce a ``.typ`` (Typst) source file which is compiled to PDF.

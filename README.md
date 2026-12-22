@@ -5,7 +5,7 @@ Org-mode based resume with automated PDF/HTML export via [RenderCV](https://rend
 ## How it works
 
 ```
-resume.org  ──(C-c r r)──►  src/Shreyas_Ragavan_CV.yaml  ──(rendercv render)──►  PDF / HTML / Markdown
+resume.org  ──(C-c r r)──►  src/Shreyas_Ragavan_Resume.yaml  ──(rendercv render)──►  PDF / HTML / Markdown
 ```
 
 - **`resume.org`** is the editing surface — all content lives here in plain org-mode.
@@ -20,7 +20,7 @@ resume.org  ──(C-c r r)──►  src/Shreyas_Ragavan_CV.yaml  ──(render
 ├── .dir-locals.el                      # Loads exporter, binds C-c r r in org buffers
 ├── requirements.txt                    # rendercv[full]==2.6
 ├── src/
-│   ├── Shreyas_Ragavan_CV.yaml         # RenderCV input (auto-generated, do not edit)
+│   ├── Shreyas_Ragavan_Resume.yaml         # RenderCV input (auto-generated, do not edit)
 │   ├── shrysr/                         # Custom theme
 │   │   ├── __init__.py                 # Pydantic schema for theme design settings
 │   │   ├── Preamble.j2.typ             # Typst document setup
@@ -56,14 +56,14 @@ pip install -r requirements.txt
 Open `resume.org` in Emacs, then:
 
 ```
-C-c r r   →  regenerates src/Shreyas_Ragavan_CV.yaml and runs rendercv render
+C-c r r   →  regenerates src/Shreyas_Ragavan_Resume.yaml and runs rendercv render
 ```
 
 Or render manually from the command line:
 
 ```bash
 cd src
-../venv/bin/rendercv render Shreyas_Ragavan_CV.yaml
+../venv/bin/rendercv render Shreyas_Ragavan_Resume.yaml
 # Output: src/rendercv_output/
 ```
 
@@ -92,7 +92,7 @@ into ISO dates (`Jun 2022` → `2022-06`).
 
 ## YAML design settings
 
-Visual layout is controlled by the `design:` block in `src/Shreyas_Ragavan_CV.yaml`.
+Visual layout is controlled by the `design:` block in `src/Shreyas_Ragavan_Resume.yaml`.
 Key settings and what they do:
 
 | Setting | Effect |
@@ -108,7 +108,7 @@ Key settings and what they do:
 Push to `main` triggers `.github/workflows/build-resume.yml`:
 
 1. Install `rendercv[full]==2.6` from `requirements.txt`
-2. `rendercv render src/Shreyas_Ragavan_CV.yaml`
+2. `rendercv render src/Shreyas_Ragavan_Resume.yaml`
 3. Upload `dist/Shreyas_Ragavan-Resume.pdf` as a 90-day artifact
 4. Create a GitHub Release with the PDF attached
 

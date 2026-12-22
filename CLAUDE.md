@@ -5,13 +5,13 @@ This file provides guidance to Claude Code when working with code in this reposi
 ## Pipeline overview
 
 ```
-resume.org  ──(C-c r r)──►  src/Shreyas_Ragavan_CV.yaml  ──(rendercv)──►  PDF / HTML
+resume.org  ──(C-c r r)──►  src/Shreyas_Ragavan_Resume.yaml  ──(rendercv)──►  PDF / HTML
 ```
 
 - **`resume.org`** is the source of truth for all content. Edit here.
 - **`org-to-rendercv.el`** is the Emacs Lisp exporter. It parses `resume.org` and writes
   the YAML, then calls `rendercv render` in a compilation buffer.
-- **`src/Shreyas_Ragavan_CV.yaml`** is auto-generated. Do not edit it directly.
+- **`src/Shreyas_Ragavan_Resume.yaml`** is auto-generated. Do not edit it directly.
 - **`src/orgrendercv/`** is the custom RenderCV theme (Pydantic schema + Jinja2/Typst templates).
 
 ## Development commands
@@ -21,15 +21,15 @@ resume.org  ──(C-c r r)──►  src/Shreyas_Ragavan_CV.yaml  ──(render
 uv sync
 
 # Render from the command line (writes to top-level output/)
-cd src && uv run --project .. rendercv render Shreyas_Ragavan_CV.yaml \
-  -pdf ../output/Shreyas_Ragavan_CV.pdf \
-  -md  ../output/Shreyas_Ragavan_CV.md \
-  -html ../output/Shreyas_Ragavan_CV.html \
-  -typ ../output/Shreyas_Ragavan_CV.typ \
-  -png ../output/Shreyas_Ragavan_CV.png
+cd src && uv run --project .. rendercv render Shreyas_Ragavan_Resume.yaml \
+  -pdf ../output/Shreyas_Ragavan_Resume.pdf \
+  -md  ../output/Shreyas_Ragavan_Resume.md \
+  -html ../output/Shreyas_Ragavan_Resume.html \
+  -typ ../output/Shreyas_Ragavan_Resume.typ \
+  -png ../output/Shreyas_Ragavan_Resume.png
 
 # Live reload during design iteration
-cd src && uv run --project .. rendercv render --watch Shreyas_Ragavan_CV.yaml
+cd src && uv run --project .. rendercv render --watch Shreyas_Ragavan_Resume.yaml
 ```
 
 From Emacs (in resume.org):
@@ -43,7 +43,7 @@ Configurable via `M-x customize-group RET resume-rendercv RET`:
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `resume-rendercv-yaml-path` | `src/Shreyas_Ragavan_CV.yaml` | YAML location (relative to project root) |
+| `resume-rendercv-yaml-path` | `src/Shreyas_Ragavan_Resume.yaml` | YAML location (relative to project root) |
 | `resume-rendercv-output-dir` | `output` | Where rendered files land |
 | `resume-rendercv-pdf-viewer` | `browse-url` | Function called with the PDF path |
 
@@ -70,7 +70,7 @@ The guard makes this snippet safe to keep in init permanently.
 | `resume.org` | Content source — org properties + bullet lists |
 | `org-to-rendercv.el` | Exporter: org → YAML → rendercv render |
 | `.dir-locals.el` | Auto-loads exporter, binds C-c r r |
-| `src/Shreyas_Ragavan_CV.yaml` | Generated RenderCV input (do not edit) |
+| `src/Shreyas_Ragavan_Resume.yaml` | Generated RenderCV input (do not edit) |
 | `src/orgrendercv/__init__.py` | Pydantic model for all theme design parameters |
 | `src/orgrendercv/SectionBeginning.j2.typ` | Section titles (uses `#upper[...]`) |
 | `src/orgrendercv/entries/ExperienceEntry.j2.typ` | Experience entry layout |
@@ -138,7 +138,7 @@ Experience and education entries use org properties:
 
 `.github/workflows/build-resume.yml` runs on push to `main`:
 1. Install uv, `uv sync --frozen` (Python 3.12 + `rendercv[full]==2.6`)
-2. `uv run rendercv render src/Shreyas_Ragavan_CV.yaml`
+2. `uv run rendercv render src/Shreyas_Ragavan_Resume.yaml`
 3. Upload PDF artifact (90-day retention)
 4. Create GitHub Release with PDF
 
