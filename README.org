@@ -5,6 +5,9 @@
 Org-mode based resume with automated PDF/HTML export via [[https://rendercv.com][RenderCV]]
 (Typst backend) and GitHub Actions CI/CD.
 
+*Live site:* [[https://shrysr.github.io/org-resume-coverletter/][shrysr.github.io/org-resume-coverletter]] — rendered PDF, HTML,
+Markdown, Typst, and PNG, rebuilt on every push to =main=.
+
 * How it works
 
 #+begin_src text
