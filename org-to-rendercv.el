@@ -1,11 +1,45 @@
 ;;; org-to-rendercv.el --- Export resume.org to RenderCV YAML -*- lexical-binding: t; -*-
 
-;; Usage: M-x resume/org-to-rendercv
-;; Reads the current buffer (resume.org), writes src/Shreyas_Ragavan_Resume.yaml,
-;; then runs `rendercv render` in a compilation buffer.
+;; Author: Shreyas Ragavan
+;; Keywords: tools, convenience, outlines
+;; Package-Requires: ((emacs "29.1") (org "9.6"))
+
+;;; Commentary:
+
+;; This exporter is the glue between the human-editable source (`resume.org')
+;; and the RenderCV build pipeline.  The pipeline is:
 ;;
-;; Bind via .dir-locals.el:
-;;   ((org-mode . ((eval . (local-set-key (kbd "C-c r r") #'resume/org-to-rendercv)))))
+;;   resume.org  --(C-c r r)-->  src/Shreyas_Ragavan_Resume.yaml  --(rendercv)-->  PDF/HTML/MD/Typst/PNG
+;;
+;; Design choices worth knowing:
+;;
+;; * The YAML is a build artifact, not a source file.  Every invocation of
+;;   `resume/org-to-rendercv' overwrites it from scratch.  Hand edits will
+;;   be lost.  Edit `resume.org' and regenerate.
+;;
+;; * Personal info (name, email, phone, LinkedIn, GitHub, ...) is read from
+;;   file-level `#+CV_*' keywords rather than derived from the first headline.
+;;   Keywords survive refiling and are cheap to extract with
+;;   `org-collect-keywords'.
+;;
+;; * Entry metadata (company, period, location, institution) lives in org
+;;   property drawers so the content body stays a clean bullet list.
+;;
+;; * The `design:' block is inlined here (see `resume/design-block') rather
+;;   than kept in a separate file because it is tightly coupled to the
+;;   custom theme in `src/orgrendercv/' and should change in lockstep with
+;;   it.  Keeping it here means a single `C-c r r' re-emits both content
+;;   and design atomically.
+;;
+;; * The render command is executed via `compile' so Typst/RenderCV errors
+;;   land in a familiar compilation buffer with next-error support.
+;;
+;; Entry points: `resume/org-to-rendercv', `resume/open-pdf',
+;; `resume/open-output-dir', and the `resume-rendercv-mode' minor mode that
+;; binds them under the `C-c r' prefix.  Enabled per-project via
+;; `.dir-locals.el'.
+
+;;; Code:
 
 ;;; Personal info extraction
 
@@ -120,7 +154,10 @@ Handles *bold* → **bold** conversion."
               (resume/yaml-string (resume/org-to-md text))))))
 
 (defun resume/format-skills (heading)
-  "Format the SKILLS section from org HEADING."
+  "Format the SKILLS section from org HEADING.
+Each bullet is expected to look like '*Label:* details ...' in org
+source.  The label/details split lets RenderCV render skills as a
+two-column table."
   (let ((items
          (org-element-map (org-element-contents heading) 'item
            (lambda (item)
@@ -128,8 +165,10 @@ Handles *bold* → **bold** conversion."
                          (substring-no-properties
                           (org-element-interpret-data
                            (car (org-element-contents item)))))))
-               ;; Parse "Label: details" format from org list items
-               ;; e.g., "*Machine Learning & AI:* Python, R..."
+               ;; The regex tolerates the closing org bold marker landing
+               ;; either before or after the colon (users write both
+               ;; "*Label:* details" and "*Label*: details"), so we strip
+               ;; the optional `*' on each side of `:'.
                (when (string-match
                       "\\*?\\([^*:]+\\)\\*?:\\*?\\s-*\\(.*\\)" raw)
                  (list (string-trim (match-string 1 raw))
@@ -146,7 +185,11 @@ Handles *bold* → **bold** conversion."
                "")))))
 
 (defun resume/format-experience-entry (hl)
-  "Format one ExperienceEntry YAML block from org headline HL."
+  "Format one ExperienceEntry YAML block from org headline HL.
+The org headline text becomes the RenderCV `position' field; company,
+period, and location come from the entry's property drawer.  Bullets
+under the headline are emitted as `highlights' with org bold converted
+to markdown bold so the Typst renderer picks them up."
   (let* ((position (resume/headline-text hl))
          (company  (org-element-property :COMPANY hl))
          (period   (org-element-property :PERIOD hl))
@@ -170,7 +213,11 @@ Handles *bold* → **bold** conversion."
                 bullets ""))))))
 
 (defun resume/format-education-entry (hl)
-  "Format one EducationEntry YAML block from org headline HL."
+  "Format one EducationEntry YAML block from org headline HL.
+The headline text is split on the first `.' into degree and area
+(e.g. `MS. Advanced Mechanical Engineering' → degree `MS', area
+`Advanced Mechanical Engineering') so the theme can style them
+separately.  See `resume/parse-degree-title'."
   (let* ((raw-title (resume/headline-text hl))
          ;; Split "DEGREE. Area" → degree + area
          (degree-area (resume/parse-degree-title raw-title))
@@ -210,11 +257,16 @@ Handles *bold* → **bold** conversion."
                 (resume/month-number (match-string 1 trimmed)))))))
 
 (defun resume/parse-period (period)
-  "Parse PERIOD string 'Mon YYYY - Mon YYYY' into (start . end) cons."
+  "Parse PERIOD string 'Mon YYYY - Mon YYYY' into (start . end) cons.
+The trailing end may be 'Present' (case-insensitive) and is passed through
+as the literal string 'present', which is what RenderCV expects."
   (when period
     (if (string-match "\\(.+\\)\\s-+-+\\s-*\\(.+\\)" period)
-        ;; Capture both match strings before any nested string-match call
-        ;; overwrites the global match data.
+        ;; Match-data is global in Emacs.  `resume/parse-single-date' calls
+        ;; `string-match' internally, which would clobber match groups 1
+        ;; and 2 if we read them lazily inside the `cons' form.  Bind both
+        ;; captures to locals first — this was a real bug before this
+        ;; rewrite: end dates silently collapsed onto start dates.
         (let ((s1 (match-string 1 period))
               (s2 (match-string 2 period)))
           (cons (resume/parse-single-date s1)
@@ -260,6 +312,12 @@ Examples:
      (when (and via_blurb (not (string-empty-p via_blurb)))
        (format "  headline: %s\n" (resume/yaml-string via_blurb)))
      (format "  email: %s\n" (resume/yaml-string email))
+     ;; RenderCV's built-in `phone' field validates as a single E.164
+     ;; number, which rejects things like "+1 647-... / +91 98..." that we
+     ;; use when a candidate holds two numbers in different countries.
+     ;; When the `#+CV_PHONE' keyword contains a slash, we split on it
+     ;; and fall back to a `custom_connections' entry below so both
+     ;; numbers render in the header without tripping validation.
      (let* ((phones (mapcar #'string-trim (split-string phone "/")))
             (multi  (> (length phones) 1)))
        (if multi
@@ -269,6 +327,7 @@ Examples:
      "  social_networks:\n"
      (format "    - network: LinkedIn\n      username: %s\n" linkedin)
      (format "    - network: GitHub\n      username: %s\n" github)
+     ;; Dual-phone fallback — see the comment on the single-phone branch above.
      (let* ((phones (mapcar #'string-trim (split-string phone "/"))))
        (when (> (length phones) 1)
          (concat "  custom_connections:\n"
@@ -295,7 +354,13 @@ Examples:
      (resume/design-block))))
 
 (defun resume/design-block ()
-  "Return the static design: YAML block."
+  "Return the static design: YAML block.
+This block is inlined as a string literal (rather than templated out
+of individual defcustoms) because the design is tightly coupled to the
+custom theme in `src/orgrendercv/' — renaming a key or switching
+Typst syntax here must land together with a matching change in the
+theme templates.  If you need to tweak visuals, edit this block and
+the theme files in the same commit."
   "design:
   theme: orgrendercv
   page:
@@ -443,9 +508,12 @@ compilation buffer, directing all output formats to
          (yaml-dir     (file-name-directory yaml-path))
          (output-dir   (resume-rendercv--output-abs-dir))
          (base         (resume-rendercv--output-basename))
-         ;; Prefer the project's .venv/bin/rendercv (no PATH dependency, works
-         ;; from GUI Emacs on macOS). Fall back to `uv run rendercv' if the
-         ;; venv hasn't been synced yet.
+         ;; Prefer the project's .venv/bin/rendercv over `uv run rendercv'.
+         ;; macOS GUI Emacs inherits a stripped-down PATH from launchd that
+         ;; typically does not include uv's install location, so `uv run'
+         ;; fails with "command not found".  The absolute venv path sidesteps
+         ;; PATH entirely.  We fall back to `uv run' for the first-render
+         ;; case where the venv has not been synced yet.
          (venv-rendercv (expand-file-name ".venv/bin/rendercv" project-root))
          (rendercv-cmd (if (file-executable-p venv-rendercv)
                            (shell-quote-argument venv-rendercv)
