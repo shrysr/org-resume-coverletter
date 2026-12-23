@@ -5,6 +5,11 @@ permissions:
   pages: write
   id-token: write
 
+# Only one Pages deployment at a time; cancel superseded ones.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
 on:
   push:
     branches: [ main ]
@@ -39,6 +44,70 @@ jobs:
           --typst-path ../output/Shreyas_Ragavan_Resume.typ \
           --png-path ../output/Shreyas_Ragavan_Resume.png
 
+    - name: Generate landing page
+      # GitHub Pages serves /index.html at the site root.  Without one the
+      # root URL would 404; this minimal page links to each rendered artifact
+      # so visitors can view the HTML, download the PDF, or grab the source
+      # markdown/typst.
+      run: |
+        cat > output/index.html <<'HTML'
+        <!doctype html>
+        <html lang="en">
+        <head>
+          <meta charset="utf-8">
+          <meta name="viewport" content="width=device-width, initial-scale=1">
+          <title>Shreyas Ragavan — Resume</title>
+          <style>
+            :root { color-scheme: light dark; }
+            body {
+              font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+              max-width: 42rem;
+              margin: 3rem auto;
+              padding: 0 1.25rem;
+              line-height: 1.55;
+            }
+            h1 { margin-bottom: 0.25rem; }
+            .subtitle { color: #666; margin-top: 0; }
+            ul { padding-left: 1.25rem; }
+            li { margin: 0.4rem 0; }
+            a { color: rgb(22, 160, 133); text-decoration: none; }
+            a:hover { text-decoration: underline; }
+            .primary {
+              display: inline-block;
+              background: rgb(37, 99, 149);
+              color: white;
+              padding: 0.6rem 1rem;
+              border-radius: 4px;
+              margin: 0.75rem 0;
+            }
+            .primary:hover { text-decoration: none; opacity: 0.9; }
+            footer { margin-top: 2.5rem; font-size: 0.85rem; color: #888; }
+          </style>
+        </head>
+        <body>
+          <h1>Shreyas Ragavan</h1>
+          <p class="subtitle">Resume — generated from <a href="https://github.com/shrysr/org-resume-coverletter">org-resume-coverletter</a></p>
+
+          <p>
+            <a class="primary" href="Shreyas_Ragavan_Resume.pdf" download>Download PDF</a>
+          </p>
+
+          <h2>All formats</h2>
+          <ul>
+            <li><a href="Shreyas_Ragavan_Resume.pdf">PDF</a> — print-ready</li>
+            <li><a href="Shreyas_Ragavan_Resume.html">HTML</a> — rendered in-browser</li>
+            <li><a href="Shreyas_Ragavan_Resume.md">Markdown</a> — convert to .docx with <code>pandoc</code></li>
+            <li><a href="Shreyas_Ragavan_Resume.typ">Typst</a> — source for the PDF</li>
+            <li><a href="Shreyas_Ragavan_Resume.png">PNG</a> — preview image</li>
+          </ul>
+
+          <footer>
+            Built with <a href="https://rendercv.com">RenderCV</a>.
+          </footer>
+        </body>
+        </html>
+        HTML
+
     - name: Upload artifacts
       uses: actions/upload-artifact@v5
       with:
@@ -52,10 +121,6 @@ jobs:
       with:
         path: ./output
 
-    # - name: Deploy to GitHub Pages
-    #   uses: actions/deploy-pages@v4
-    #   if: github.ref == 'refs/heads/main'
-
     - name: Create release
       if: github.ref == 'refs/heads/main'
       uses: softprops/action-gh-release@v2
@@ -64,3 +129,18 @@ jobs:
         name: Resume Build ${{ github.run_number }}
         files: output/Shreyas_Ragavan_Resume.pdf
         generate_release_notes: false
+
+  # Separate deploy job is the standard GitHub Pages pattern — it keeps the
+  # build step reusable (for PRs or manual runs that shouldn't publish) and
+  # lets the deployment URL show up in the Actions UI via `environment`.
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
