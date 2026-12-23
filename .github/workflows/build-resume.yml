@@ -98,7 +98,7 @@ jobs:
             <li><a href="Shreyas_Ragavan_Resume.html">HTML</a> — rendered in-browser</li>
             <li><a href="Shreyas_Ragavan_Resume.md">Markdown</a> — convert to .docx with <code>pandoc</code></li>
             <li><a href="Shreyas_Ragavan_Resume.typ">Typst</a> — source for the PDF</li>
-            <li><a href="Shreyas_Ragavan_Resume.png">PNG</a> — preview image</li>
+            <li><a href="Shreyas_Ragavan_Resume_1.png">PNG</a> — preview image (one file per page; RenderCV appends <code>_&lt;page&gt;</code>)</li>
           </ul>
 
           <footer>
